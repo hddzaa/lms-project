@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Eye, EyeOff, Lock, AtSign, ChevronDown } from "lucide-react";
+import { Sparkles, Eye, EyeOff, Lock, AtSign, ChevronDown, Loader2 } from "lucide-react";
 import { signIn } from "next-auth/react";
 
 type Role = "siswa" | "guru" | "admin" | "kepsek" | "kurikulum";
@@ -30,6 +30,7 @@ export default function LoginPage() {
     const [id, setId] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const petugasRef = useRef<HTMLDivElement>(null);
 
     const isPetugasActive = ["admin", "kepsek", "kurikulum"].includes(role);
@@ -51,6 +52,7 @@ export default function LoginPage() {
     }, []);
 
     function onPetugasClick() {
+        if (loading) return;
         if (!showPetugasMenu) {
             setShowPetugasMenu(true);
             setMenuPinned(true);
@@ -65,23 +67,34 @@ export default function LoginPage() {
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        if (loading) return;
         setError("");
+        setLoading(true);
 
-        const result = await signIn("credentials", {
-            role,
-            username: id,
-            password,
-            redirect: false,
-        });
+        try {
+            const result = await signIn("credentials", {
+                role,
+                username: id,
+                password,
+                redirect: false,
+            });
 
-        if (result?.error) {
-            setError("ID atau kata sandi salah.");
-        } else {
+            if (result?.error) {
+                setError("ID atau kata sandi salah.");
+                setLoading(false);
+                return;
+            }
+
+            // Berhasil: loading sengaja tidak dimatikan,
+            // spinner tetap berputar sampai halaman dashboard terbuka.
             if (role === "admin") router.push("/dashboard");
             else if (role === "kepsek") router.push("/kepsek/dashboard");
             else if (role === "kurikulum") router.push("/kurikulum/dashboard");
             else if (role === "guru") router.push("/guru/dashboard");
             else router.push("/siswa/dashboard");
+        } catch {
+            setError("Terjadi kesalahan. Coba lagi.");
+            setLoading(false);
         }
     }
 
@@ -104,22 +117,22 @@ export default function LoginPage() {
                 <form onSubmit={handleSubmit}>
                     <p className="mb-3 text-sm font-medium text-gray-300">Pilih Role</p>
                     <div className="mb-6 flex flex-wrap gap-2">
-                        <RoleButton active={role === "siswa"} onClick={() => setRole("siswa")}>
+                        <RoleButton active={role === "siswa"} disabled={loading} onClick={() => setRole("siswa")}>
                             SISWA
                         </RoleButton>
-                        <RoleButton active={role === "guru"} onClick={() => setRole("guru")}>
+                        <RoleButton active={role === "guru"} disabled={loading} onClick={() => setRole("guru")}>
                             GURU
                         </RoleButton>
 
                         <div
                             ref={petugasRef}
                             className="relative"
-                            onMouseEnter={() => setShowPetugasMenu(true)}
+                            onMouseEnter={() => !loading && setShowPetugasMenu(true)}
                             onMouseLeave={() => {
                                 if (!menuPinned) setShowPetugasMenu(false);
                             }}
                         >
-                            <RoleButton active={isPetugasActive} onClick={onPetugasClick}>
+                            <RoleButton active={isPetugasActive} disabled={loading} onClick={onPetugasClick}>
                                 PETUGAS
                                 <ChevronDown
                                     size={13}
@@ -165,8 +178,9 @@ export default function LoginPage() {
                         <input
                             value={id}
                             onChange={(e) => setId(e.target.value)}
+                            disabled={loading}
                             type="text"
-                            className="w-full rounded-xl border border-border bg-black/30 py-3 pl-11 pr-4 text-sm text-gray-200 outline-none transition-colors focus:border-primary/50"
+                            className="w-full rounded-xl border border-border bg-black/30 py-3 pl-11 pr-4 text-sm text-gray-200 outline-none transition-colors focus:border-primary/50 disabled:opacity-60"
                             placeholder={idLabel[role]}
                         />
                     </div>
@@ -184,8 +198,9 @@ export default function LoginPage() {
                         <input
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            disabled={loading}
                             type={showPassword ? "text" : "password"}
-                            className="w-full rounded-xl border border-border bg-black/30 py-3 pl-11 pr-11 text-sm text-gray-200 outline-none transition-colors focus:border-primary/50"
+                            className="w-full rounded-xl border border-border bg-black/30 py-3 pl-11 pr-11 text-sm text-gray-200 outline-none transition-colors focus:border-primary/50 disabled:opacity-60"
                             placeholder="••••••••"
                         />
                         <button
@@ -210,9 +225,10 @@ export default function LoginPage() {
 
                     <button
                         type="submit"
-                        className="w-full rounded-xl bg-primary py-3 text-sm font-bold tracking-wide text-bg shadow-[0_0_20px_rgba(77,216,246,0.25)] transition-transform hover:scale-[1.02]"
+                        disabled={loading}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold tracking-wide text-bg shadow-[0_0_20px_rgba(77,216,246,0.25)] transition-all hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:scale-100"
                     >
-                        LOGIN
+                        {loading ? <Loader2 size={20} className="animate-spin" /> : "LOGIN"}
                     </button>
 
                     <p className="mt-6 border-t border-border pt-4 text-center text-xs text-muted">
@@ -239,16 +255,19 @@ function RoleButton({
     children,
     active,
     onClick,
+    disabled = false,
 }: {
     children: React.ReactNode;
     active: boolean;
     onClick: () => void;
+    disabled?: boolean;
 }) {
     return (
         <button
             type="button"
             onClick={onClick}
-            className={`flex items-center gap-1.5 rounded-lg border px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-200 ${active
+            disabled={disabled}
+            className={`flex items-center gap-1.5 rounded-lg border px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${active
                 ? "border-primary/50 bg-primary-soft text-primary"
                 : "border-border bg-black/30 text-gray-400 hover:text-gray-200"
                 }`}
