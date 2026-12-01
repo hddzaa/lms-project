@@ -101,9 +101,6 @@ export default function KelasSiswaPage() {
           />
         </div>
         <div className="flex gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-gray-300 transition-colors hover:bg-white/5">
-            <Download size={15} /> Export
-          </button>
         </div>
       </div>
 
