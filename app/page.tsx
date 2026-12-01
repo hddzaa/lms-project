@@ -208,7 +208,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-4 max-w-lg text-muted">
               Visualisasi data real-time, antarmuka yang bersih, dan navigasi
-              intuitif. Aetheris bukan sekadar platform; ini adalah ruang
+              intuitif. BiarPinter bukan sekadar platform; ini adalah ruang
               kerja intelektual.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-gray-300">
@@ -229,7 +229,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-6 py-12">
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
               <div>
-                <p className="text-lg font-bold text-heading">AETHERIS</p>
+                <p className="text-lg font-bold text-heading">BiarPinter</p>
                 <p className="mt-3 text-sm text-muted">
                   Membangun masa depan pendidikan melalui teknologi yang
                   presisi dan visioner.
