@@ -125,13 +125,6 @@ export default function LandingPage() {
           Optimalkan pengalaman akademik Anda dengan alat yang dirancang
           khusus untuk peran unik Anda dalam ekosistem BiarPinter.
         </p>
-        <Link
-          href="/login"
-          className="animate-fade-in-up mt-8 inline-block rounded-full bg-primary px-8 py-3 text-sm font-semibold text-bg shadow-[0_0_24px_rgba(77,216,246,0.35)] transition-transform hover:scale-105"
-          style={{ animationDelay: "400ms" }}
-        >
-          Coba Gratis
-        </Link>
       </section>
 
       {/* Fitur per role */}
