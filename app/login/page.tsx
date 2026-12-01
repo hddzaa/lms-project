@@ -189,9 +189,6 @@ export default function LoginPage() {
                         <label className="block text-sm font-medium text-gray-300">
                             Kunci Sandi
                         </label>
-                        <a href="#" className="text-xs text-primary hover:underline">
-                            Pulihkan Akses
-                        </a>
                     </div>
                     <div className="relative mb-4">
                         <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
