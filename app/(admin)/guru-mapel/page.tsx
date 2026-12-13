@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, Plus, Pencil, Trash2, ChevronLeft, ChevronRight, User, FileText, Loader2 } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, ChevronLeft, ChevronRight, User, FileText, Loader2, Upload } from "lucide-react";
 import Link from "next/link";
 import { initials, getBadgeColor, getAvatarColor } from "@/lib/dummy-data";
 import MapelModal from "@/components/guru-mapel(admin)/MapelModal";
+import ImportMapelModal from "@/components/guru-mapel(admin)/ImportMapelModal";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 import Toast from "@/components/ui/Toast";
 
@@ -22,6 +23,7 @@ export default function GuruMapelPage() {
 
   const [showMapelModal, setShowMapelModal] = useState(false);
   const [editMapel, setEditMapel] = useState<MataPelajaran | null>(null);
+  const [showImportMapel, setShowImportMapel] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
   const [toast, setToast] = useState<{ open: boolean; message: string }>({ open: false, message: "" });
@@ -134,12 +136,20 @@ export default function GuruMapelPage() {
               <Plus size={16} /> Tambah Guru
             </Link>
           ) : (
-            <button
-              onClick={() => { setEditMapel(null); setShowMapelModal(true); }}
-              className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-105"
-            >
-              <Plus size={16} /> Tambah Mapel
-            </button>
+            <>
+              <button
+                onClick={() => setShowImportMapel(true)}
+                className="flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm text-gray-300 transition-colors hover:bg-white/5"
+              >
+                <Upload size={16} /> Import Excel
+              </button>
+              <button
+                onClick={() => { setEditMapel(null); setShowMapelModal(true); }}
+                className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-105"
+              >
+                <Plus size={16} /> Tambah Mapel
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -151,7 +161,7 @@ export default function GuruMapelPage() {
       ) : (
         <>
           {tab === "guru" && (
-            <div className="animate-fade-in-up mt-5 overflow-hidden rounded-2xl border border-border bg-surface" style={{ animationDelay: "180ms" }}>
+            <div className="animate-fade-in-up mt-5 overflow-x-auto rounded-2xl border border-border bg-surface" style={{ animationDelay: "180ms" }}>
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
@@ -178,7 +188,7 @@ export default function GuruMapelPage() {
                       <td className="px-6 py-4 text-gray-300">{g.nip}</td>
                       <td className="px-6 py-4 text-gray-300">{g.email}</td>
                       <td className="px-6 py-4">
-                        <span className={`rounded-full px-3 py-1 text-xs font-medium ${getBadgeColor(i)}`}>{g.mapel}</span>
+                        <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${getBadgeColor(i)}`}>{g.mapel}</span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-3">
@@ -201,7 +211,7 @@ export default function GuruMapelPage() {
           )}
 
           {tab === "mapel" && (
-            <div className="animate-fade-in-up mt-5 overflow-hidden rounded-2xl border border-border bg-surface" style={{ animationDelay: "180ms" }}>
+            <div className="animate-fade-in-up mt-5 overflow-x-auto rounded-2xl border border-border bg-surface" style={{ animationDelay: "180ms" }}>
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
@@ -265,6 +275,12 @@ export default function GuruMapelPage() {
         onSubmit={handleMapelSubmit}
         initialData={editMapel}
         guruOptions={guru.map((g) => g.nama)}
+      />
+
+      <ImportMapelModal
+        open={showImportMapel}
+        onClose={() => setShowImportMapel(false)}
+        onImported={fetchAll}
       />
 
       <ConfirmDeleteModal

@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown, AlertCircle, Check } from "lucide-react";
+import { ChevronDown, AlertCircle, Check, Upload } from "lucide-react";
+import ImportKelasModal from "@/components/kelas-siswa/ImportKelasModal";
 import SuccessModal from "@/components/ui/SuccessModal";
 import { JURUSAN } from "@/lib/jurusan";
 
@@ -27,6 +28,8 @@ export default function TambahKelasPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [showSuccess, setShowSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [imported, setImported] = useState(false);
   const [waliKelasOptions, setWaliKelasOptions] = useState<string[]>([]);
   const [mapelOptions, setMapelOptions] = useState<MapelItem[]>([]);
 
@@ -103,12 +106,24 @@ export default function TambahKelasPage() {
         KELAS BARU
         <span className="h-1.5 w-1.5 rounded-full bg-primary" />
       </span>
-      <h1 className="animate-fade-in-up text-3xl font-bold text-white" style={{ animationDelay: "40ms" }}>
-        Tambah Kelas
-      </h1>
-      <p className="animate-fade-in-up mt-2 text-muted" style={{ animationDelay: "80ms" }}>
-        Tambahkan kelas baru ke dalam sistem manajemen akademik.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="animate-fade-in-up text-3xl font-bold text-white" style={{ animationDelay: "40ms" }}>
+            Tambah Kelas
+          </h1>
+          <p className="animate-fade-in-up mt-2 text-muted" style={{ animationDelay: "80ms" }}>
+            Tambahkan kelas baru ke dalam sistem manajemen akademik.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowImport(true)}
+          className="animate-fade-in-up flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm text-gray-300 transition-colors hover:bg-white/5"
+          style={{ animationDelay: "100ms" }}
+        >
+          <Upload size={16} /> Import Excel
+        </button>
+      </div>
 
       <form
         onSubmit={handleSubmit}
@@ -183,14 +198,12 @@ export default function TambahKelasPage() {
                 key={m.nama}
                 type="button"
                 onClick={() => toggleMapel(m.nama)}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
-                  aktif ? "border-primary/50 bg-primary-soft" : "border-border hover:bg-white/5"
-                }`}
+                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${aktif ? "border-primary/50 bg-primary-soft" : "border-border hover:bg-white/5"
+                  }`}
               >
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                    aktif ? "border-primary bg-primary text-bg" : "border-gray-500"
-                  }`}
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${aktif ? "border-primary bg-primary text-bg" : "border-gray-500"
+                    }`}
                 >
                   {aktif && <Check size={13} />}
                 </span>
@@ -217,6 +230,15 @@ export default function TambahKelasPage() {
           </button>
         </div>
       </form>
+
+      <ImportKelasModal
+        open={showImport}
+        onClose={() => {
+          setShowImport(false);
+          if (imported) router.push("/kelas-siswa");
+        }}
+        onImported={() => setImported(true)}
+      />
 
       <SuccessModal open={showSuccess} onClose={() => router.push("/kelas-siswa")} message="Kelas berhasil ditambahkan" />
     </div>
