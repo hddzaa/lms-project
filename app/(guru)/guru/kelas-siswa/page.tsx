@@ -34,7 +34,7 @@ export default function GuruKelasSiswaPage() {
     <div>
       <h1 className="animate-fade-in-up text-2xl font-semibold text-white">Kelas & Siswa</h1>
       <p className="animate-fade-in-up mt-1 text-muted" style={{ animationDelay: "60ms" }}>
-        Lihat kelas yang Anda wali-i dan kelas tempat Anda mengajar.
+        Lihat kelas yang Anda wali dan kelas tempat Anda mengajar.
       </p>
 
       <div className="animate-fade-in-up mt-6 overflow-hidden rounded-2xl border border-border bg-surface" style={{ animationDelay: "120ms" }}>
