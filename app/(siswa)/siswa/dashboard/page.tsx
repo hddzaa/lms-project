@@ -3,13 +3,12 @@
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, FileText, ClipboardList, GraduationCap, Share2 } from "lucide-react";
+import { BookOpen, FileText, ClipboardList, Share2 } from "lucide-react";
 
 const menuCards = [
   { title: "Materi", desc: "Lihat materi pembelajaran dari guru Anda.", icon: BookOpen, href: "/siswa/materi", action: "Lihat", variant: "primary" },
   { title: "Assessment", desc: "Kerjakan kuis, ujian, dan penilaian.", icon: FileText, href: "/siswa/assessment", action: "Kerjakan", variant: "secondary" },
   { title: "Tugas & Project", desc: "Kumpulkan tugas dan lihat status pengumpulan.", icon: ClipboardList, href: "/siswa/tugas-project", action: "Lihat", variant: "secondary" },
-  { title: "Nilai", desc: "Lihat rekap nilai Anda.", icon: GraduationCap, href: "/siswa/nilai", action: "Lihat", variant: "primary" },
 ] as const;
 
 const variantStyles = {
@@ -21,13 +20,17 @@ const variantStyles = {
 export default function DashboardSiswaPage() {
   const { data: session } = useSession();
   const nama = session?.user?.name ?? "Siswa";
-  const [kelasLabel, setKelasLabel] = useState("-");
+  // undefined = masih memuat, null = kelas tidak ditemukan, string = nama kelas
+  const [kelasLabel, setKelasLabel] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     fetch("/api/siswa/kelas")
-      .then((res) => res.json())
-      .then((data) => setKelasLabel(`${data.grade} ${data.name}`))
-      .catch(() => {});
+      .then(async (res) => {
+        if (!res.ok) return setKelasLabel(null);
+        const data = await res.json();
+        setKelasLabel(data.grade && data.name ? `${data.grade} ${data.name}` : null);
+      })
+      .catch(() => setKelasLabel(null));
   }, []);
 
   return (
@@ -44,14 +47,22 @@ export default function DashboardSiswaPage() {
         <div className="max-w-xl">
           <h2 className="text-xl font-semibold text-white">Selamat Datang, {nama}</h2>
           <p className="mt-3 text-muted">
-            Anda tergabung di kelas <span className="text-primary">{kelasLabel}</span>. Jangan lupa cek materi
-            terbaru dan kerjakan assessment sebelum deadline.
+            {kelasLabel === undefined ? (
+              <>Memuat data kelas Anda...</>
+            ) : kelasLabel === null ? (
+              <>Anda belum terdaftar di kelas mana pun. Hubungi admin untuk memasukkan Anda ke sebuah kelas.</>
+            ) : (
+              <>
+                Anda tergabung di kelas <span className="text-primary">{kelasLabel}</span>. Jangan lupa cek
+                materi terbaru dan kerjakan assessment sebelum deadline.
+              </>
+            )}
           </p>
         </div>
         <Share2 size={90} strokeWidth={1.2} className="animate-float text-secondary/70 transition-transform duration-500 group-hover:scale-110 group-hover:text-secondary" />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {menuCards.map(({ title, desc, icon: Icon, href, action, variant }, i) => {
           const style = variantStyles[variant];
           return (

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { initials, getBadgeColor, getAvatarColor } from "@/lib/dummy-data";
 import MapelModal from "@/components/guru-mapel(admin)/MapelModal";
 import ImportMapelModal from "@/components/guru-mapel(admin)/ImportMapelModal";
+import ImportGuruModal from "@/components/guru-mapel(admin)/ImportGuruModal";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 import Toast from "@/components/ui/Toast";
 
@@ -24,6 +25,7 @@ export default function GuruMapelPage() {
   const [showMapelModal, setShowMapelModal] = useState(false);
   const [editMapel, setEditMapel] = useState<MataPelajaran | null>(null);
   const [showImportMapel, setShowImportMapel] = useState(false);
+  const [showImportGuru, setShowImportGuru] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
   const [toast, setToast] = useState<{ open: boolean; message: string }>({ open: false, message: "" });
@@ -129,12 +131,20 @@ export default function GuruMapelPage() {
         </div>
         <div className="flex gap-3">
           {tab === "guru" ? (
-            <Link
-              href="/guru-mapel/tambah"
-              className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-105"
-            >
-              <Plus size={16} /> Tambah Guru
-            </Link>
+            <>
+              <button
+                onClick={() => setShowImportGuru(true)}
+                className="flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm text-gray-300 transition-colors hover:bg-white/5"
+              >
+                <Upload size={16} /> Import Excel
+              </button>
+              <Link
+                href="/guru-mapel/tambah"
+                className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-105"
+              >
+                <Plus size={16} /> Tambah Guru
+              </Link>
+            </>
           ) : (
             <>
               <button
@@ -165,32 +175,32 @@ export default function GuruMapelPage() {
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
-                    <th className="px-6 py-4 font-medium">No</th>
-                    <th className="px-6 py-4 font-medium">Nama Guru</th>
-                    <th className="px-6 py-4 font-medium">NIP</th>
-                    <th className="px-6 py-4 font-medium">Email</th>
-                    <th className="px-6 py-4 font-medium">Mata Pelajaran</th>
-                    <th className="px-6 py-4 text-right font-medium">Aksi</th>
+                    <th className="px-4 py-4 font-medium">No</th>
+                    <th className="px-4 py-4 font-medium">Nama Guru</th>
+                    <th className="px-4 py-4 font-medium">NIP</th>
+                    <th className="px-4 py-4 font-medium">Email</th>
+                    <th className="px-4 py-4 font-medium">Mata Pelajaran</th>
+                    <th className="px-4 py-4 text-right font-medium">Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredGuru.map((g, i) => (
                     <tr key={g.id} className="border-b border-border/60 transition-colors last:border-0 hover:bg-white/[0.02]">
-                      <td className="px-6 py-4 text-muted">{String(i + 1).padStart(2, "0")}</td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4 text-muted">{String(i + 1).padStart(2, "0")}</td>
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-xs font-semibold text-white ${getAvatarColor(i)}`}>
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-semibold text-white ${getAvatarColor(i)}`}>
                             {initials(g.nama)}
                           </span>
                           <span className="font-medium text-white">{g.nama}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-gray-300">{g.nip}</td>
-                      <td className="px-6 py-4 text-gray-300">{g.email}</td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4 text-gray-300">{g.nip}</td>
+                      <td className="px-4 py-4 text-gray-300">{g.email}</td>
+                      <td className="px-4 py-4">
                         <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${getBadgeColor(i)}`}>{g.mapel}</span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4">
                         <div className="flex items-center justify-end gap-3">
                           <Link href={`/guru-mapel/${g.id}/edit`} className="text-gray-400 transition-transform hover:scale-110 hover:text-gray-200">
                             <Pencil size={16} />
@@ -227,7 +237,7 @@ export default function GuruMapelPage() {
                       <td className="px-6 py-4 text-muted">{String(i + 1).padStart(2, "0")}</td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold ${getBadgeColor(i)}`}>
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold ${getBadgeColor(i)}`}>
                             {m.nama[0]}
                           </span>
                           <span className="font-medium text-white">{m.nama}</span>
@@ -280,6 +290,12 @@ export default function GuruMapelPage() {
       <ImportMapelModal
         open={showImportMapel}
         onClose={() => setShowImportMapel(false)}
+        onImported={fetchAll}
+      />
+
+      <ImportGuruModal
+        open={showImportGuru}
+        onClose={() => setShowImportGuru(false)}
         onImported={fetchAll}
       />
 

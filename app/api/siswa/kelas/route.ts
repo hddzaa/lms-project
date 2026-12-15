@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { connectDB } from "@/lib/mongodb";
 import Kelas from "@/models/Kelas";
+import Siswa from "@/models/Siswa";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -11,7 +12,12 @@ export async function GET() {
   }
 
   await connectDB();
-  const kelas: any = await Kelas.findById(session.user.kelasId).lean();
+
+  // Ambil kelas dari data siswa terbaru (bukan dari token login yang bisa kedaluwarsa)
+  const siswa: any = await Siswa.findById(session.user.id).select("kelasId").lean();
+  const kelasId = siswa?.kelasId ?? session.user.kelasId;
+
+  const kelas: any = kelasId ? await Kelas.findById(kelasId).lean() : null;
   if (!kelas) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   return NextResponse.json({
