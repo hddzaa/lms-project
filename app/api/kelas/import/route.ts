@@ -5,7 +5,6 @@ import { authOptions } from "@/lib/authOptions";
 import { connectDB } from "@/lib/mongodb";
 import Kelas from "@/models/Kelas";
 import Guru from "@/models/Guru";
-import MataPelajaran from "@/models/MataPelajaran";
 import { JURUSAN } from "@/lib/jurusan";
 
 const GRADE_MAP: Record<string, "X" | "XI" | "XII"> = {
@@ -32,14 +31,12 @@ export async function POST(req: Request) {
   const rows: any[] = XLSX.utils.sheet_to_json(sheet, { defval: "" });
 
   // Data pembanding (diambil sekali)
-  const [guruList, mapelList, kelasList] = await Promise.all([
+  const [guruList, kelasList] = await Promise.all([
     Guru.find().select("nama").lean(),
-    MataPelajaran.find().select("nama").lean(),
     Kelas.find().select("grade name").lean(),
   ]);
 
   const guruMap = new Map<string, string>(guruList.map((g: any) => [g.nama.trim().toLowerCase(), g.nama]));
-  const mapelMap = new Map<string, string>(mapelList.map((m: any) => [m.nama.trim().toLowerCase(), m.nama]));
   const kodeJurusan = new Set<string>(JURUSAN.map((j) => j.kode));
 
   // Nomor urut terakhir per (kelas + jurusan)
@@ -62,7 +59,6 @@ export async function POST(req: Request) {
     const jurusan = String(row["Jurusan"] || "").trim().toUpperCase();
     const waliRaw = String(row["Wali Kelas"] || "").trim();
     const tahunAjaran = String(row["Tahun Ajaran"] || "").trim();
-    const mapelRaw = String(row["Mata Pelajaran"] || "").trim();
 
     if (!kelasRaw && !jurusan && !waliRaw && !tahunAjaran) continue; // baris kosong
 
@@ -89,22 +85,6 @@ export async function POST(req: Request) {
       continue;
     }
 
-    // Mata pelajaran (opsional, pisahkan dengan koma)
-    const mapel: string[] = [];
-    let mapelSalah = "";
-    if (mapelRaw) {
-      for (const nama of mapelRaw.split(",").map((s) => s.trim()).filter(Boolean)) {
-        const cocok = mapelMap.get(nama.toLowerCase());
-        if (!cocok) { mapelSalah = nama; break; }
-        if (!mapel.includes(cocok)) mapel.push(cocok);
-      }
-    }
-    if (mapelSalah) {
-      results.gagal++;
-      results.errors.push(`Baris ${baris}: Mata pelajaran "${mapelSalah}" tidak ditemukan`);
-      continue;
-    }
-
     const key = `${grade}|${jurusan}`;
     const nomor = (nomorTerakhir.get(key) ?? 0) + 1;
 
@@ -116,7 +96,6 @@ export async function POST(req: Request) {
         waliKelas: wali,
         kapasitas: 36,
         tahunAjaran,
-        mapel,
       });
       nomorTerakhir.set(key, nomor);
       results.berhasil++;

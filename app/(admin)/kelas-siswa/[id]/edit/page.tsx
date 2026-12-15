@@ -3,11 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown, Loader2, Check, AlertCircle } from "lucide-react";
+import { ChevronDown, Loader2, AlertCircle } from "lucide-react";
 import Toast from "@/components/ui/Toast";
 import { JURUSAN } from "@/lib/jurusan";
-
-type MapelItem = { nama: string; guruPengampu: string };
 
 // Di form pakai angka biasa, di database dan tampilan utama pakai angka romawi
 const KELAS_OPTIONS = [
@@ -39,7 +37,6 @@ export default function EditKelasPage() {
   const [jurusan, setJurusan] = useState("");
   const [wali, setWali] = useState("");
   const [tahunAjaran, setTahunAjaran] = useState("");
-  const [mapelDipilih, setMapelDipilih] = useState<string[]>([]);
 
   // Data asli, untuk mendeteksi perubahan kelas/jurusan
   const [namaAsli, setNamaAsli] = useState("");
@@ -47,27 +44,18 @@ export default function EditKelasPage() {
   const [jurusanAsli, setJurusanAsli] = useState("");
 
   const [waliKelasOptions, setWaliKelasOptions] = useState<string[]>([]);
-  const [mapelOptions, setMapelOptions] = useState<MapelItem[]>([]);
   const [errorJurusan, setErrorJurusan] = useState("");
   const [showToast, setShowToast] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     async function load() {
-      const [kelasRes, guruRes, mapelRes] = await Promise.all([
+      const [kelasRes, guruRes] = await Promise.all([
         fetch(`/api/kelas/${params.id}`),
         fetch("/api/guru"),
-        fetch("/api/mapel"),
       ]);
       const guruData = await guruRes.json();
-      const mapelData = await mapelRes.json();
       setWaliKelasOptions(guruData.map((g: any) => g.nama));
-      setMapelOptions(
-        mapelData.map((m: any) => ({
-          nama: m.nama,
-          guruPengampu: Array.isArray(m.guruPengampu) ? m.guruPengampu.join(", ") : m.guruPengampu || "",
-        }))
-      );
 
       if (!kelasRes.ok) {
         setNotFound(true);
@@ -82,7 +70,6 @@ export default function EditKelasPage() {
       setJurusan(kodeJurusan);
       setWali(data.waliKelas);
       setTahunAjaran(data.tahunAjaran);
-      setMapelDipilih(data.mapel ?? []);
 
       setNamaAsli(data.name);
       setGradeAsli(data.grade);
@@ -91,10 +78,6 @@ export default function EditKelasPage() {
     }
     load();
   }, [params.id]);
-
-  function toggleMapel(m: string) {
-    setMapelDipilih((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]));
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -121,6 +104,7 @@ export default function EditKelasPage() {
       name = `${jurusan} ${nomor}`;
     }
 
+    // Mapel tidak dikirim, jadi mapel yang sudah tersimpan di kelas tidak berubah
     await fetch(`/api/kelas/${kelasId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -130,7 +114,6 @@ export default function EditKelasPage() {
         category: jurusan,
         waliKelas: wali,
         tahunAjaran,
-        mapel: mapelDipilih,
       }),
     });
     setSubmitting(false);
@@ -161,7 +144,7 @@ export default function EditKelasPage() {
       </Link>
       <h1 className="animate-fade-in-up text-3xl font-bold text-white">Edit Kelas</h1>
       <p className="animate-fade-in-up mt-2 text-muted" style={{ animationDelay: "40ms" }}>
-        Perbarui informasi dan mata pelajaran kelas{" "}
+        Perbarui informasi kelas{" "}
         <span className="text-gray-200">{gradeAsli} {namaAsli}</span>.
       </p>
 
@@ -218,40 +201,8 @@ export default function EditKelasPage() {
           value={tahunAjaran}
           onChange={(e) => setTahunAjaran(e.target.value)}
           type="text"
-          className="mb-8 w-full rounded-xl border border-border bg-black/30 px-4 py-3 text-sm text-gray-200 outline-none focus:border-primary/50"
+          className="w-full rounded-xl border border-border bg-black/30 px-4 py-3 text-sm text-gray-200 outline-none focus:border-primary/50"
         />
-
-        <label className="mb-1 block text-xs font-medium tracking-wide text-muted">MATA PELAJARAN DI KELAS INI</label>
-        <p className="mb-3 text-xs text-muted">Guru pengampu tiap mapel otomatis bisa mengakses kelas ini.</p>
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {mapelOptions.map((m) => {
-            const aktif = mapelDipilih.includes(m.nama);
-            return (
-              <button
-                key={m.nama}
-                type="button"
-                onClick={() => toggleMapel(m.nama)}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
-                  aktif ? "border-primary/50 bg-primary-soft" : "border-border hover:bg-white/5"
-                }`}
-              >
-                <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                    aktif ? "border-primary bg-primary text-bg" : "border-gray-500"
-                  }`}
-                >
-                  {aktif && <Check size={13} />}
-                </span>
-                <span className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">{m.nama}</p>
-                  <p className="truncate text-xs text-muted">{m.guruPengampu || "Belum ada guru pengampu"}</p>
-                </span>
-              </button>
-            );
-          })}
-          {mapelOptions.length === 0 && <p className="text-sm text-muted">Belum ada mata pelajaran. Tambahkan di menu Guru & Mata Pelajaran.</p>}
-        </div>
 
         <div className="mt-8 flex justify-end gap-3 border-t border-border pt-6">
           <Link href="/kelas-siswa" className="rounded-full border border-border px-6 py-2.5 text-sm font-medium text-gray-300 transition-colors hover:bg-white/5">

@@ -31,8 +31,8 @@ export function downloadTemplateSiswa() {
 
 export function downloadTemplateKelas() {
   const template = [
-    { "Kelas": "10", "Jurusan": "PPLG", "Wali Kelas": "Nama Guru (sesuai data guru)", "Tahun Ajaran": "2026/2027", "Mata Pelajaran": "Matematika, Bahasa Indonesia" },
-    { "Kelas": "11", "Jurusan": "TJKT", "Wali Kelas": "Nama Guru (sesuai data guru)", "Tahun Ajaran": "2026/2027", "Mata Pelajaran": "" },
+    { "Kelas": "10", "Jurusan": "PPLG", "Wali Kelas": "Nama Guru (sesuai data guru)", "Tahun Ajaran": "2026/2027" },
+    { "Kelas": "11", "Jurusan": "TJKT", "Wali Kelas": "Nama Guru (sesuai data guru)", "Tahun Ajaran": "2026/2027" },
   ];
   exportToExcel(template, "Template Kelas", "template-import-kelas");
 }

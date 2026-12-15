@@ -63,7 +63,7 @@ export default function ImportKelasModal({
 
       <p className="mt-3 text-xs text-muted">
         Kolom <span className="text-gray-300">Kelas</span> diisi 10, 11, atau 12. Nama kelas dibuat otomatis (misal PPLG 1).
-        Wali kelas dan mata pelajaran harus sesuai data yang sudah ada.
+        Wali kelas harus sesuai data guru yang sudah ada.
       </p>
 
       {!result && (
