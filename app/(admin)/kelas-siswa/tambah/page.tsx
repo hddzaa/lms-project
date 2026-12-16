@@ -3,9 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown, AlertCircle, Upload } from "lucide-react";
+import { ChevronDown, AlertCircle } from "lucide-react";
 import SuccessModal from "@/components/ui/SuccessModal";
-import ImportKelasModal from "@/components/kelas-siswa/ImportKelasModal";
 import { JURUSAN } from "@/lib/jurusan";
 
 type FormErrors = { kelas?: string; jurusan?: string; wali?: string; tahunAjaran?: string };
@@ -27,8 +26,6 @@ export default function TambahKelasPage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [waliKelasOptions, setWaliKelasOptions] = useState<string[]>([]);
-  const [showImport, setShowImport] = useState(false);
-  const [imported, setImported] = useState(false);
 
   useEffect(() => {
     fetch("/api/guru")
@@ -87,25 +84,12 @@ export default function TambahKelasPage() {
         KELAS BARU
         <span className="h-1.5 w-1.5 rounded-full bg-primary" />
       </span>
-
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="animate-fade-in-up text-3xl font-bold text-white" style={{ animationDelay: "40ms" }}>
-            Tambah Kelas
-          </h1>
-          <p className="animate-fade-in-up mt-2 text-muted" style={{ animationDelay: "80ms" }}>
-            Tambahkan kelas baru ke dalam sistem manajemen akademik.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowImport(true)}
-          className="animate-fade-in-up flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm text-gray-300 transition-colors hover:bg-white/5"
-          style={{ animationDelay: "100ms" }}
-        >
-          <Upload size={16} /> Import Excel
-        </button>
-      </div>
+      <h1 className="animate-fade-in-up text-3xl font-bold text-white" style={{ animationDelay: "40ms" }}>
+        Tambah Kelas
+      </h1>
+      <p className="animate-fade-in-up mt-2 text-muted" style={{ animationDelay: "80ms" }}>
+        Tambahkan kelas baru ke dalam sistem manajemen akademik.
+      </p>
 
       <form
         onSubmit={handleSubmit}
@@ -182,15 +166,6 @@ export default function TambahKelasPage() {
           </button>
         </div>
       </form>
-
-      <ImportKelasModal
-        open={showImport}
-        onClose={() => {
-          setShowImport(false);
-          if (imported) router.push("/kelas-siswa");
-        }}
-        onImported={() => setImported(true)}
-      />
 
       <SuccessModal open={showSuccess} onClose={() => router.push("/kelas-siswa")} message="Kelas berhasil ditambahkan" />
     </div>

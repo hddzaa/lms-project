@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Search, Download, Plus, Users, Pencil, Trash2, ChevronLeft, ChevronRight, Loader2,
+  Search, Plus, Users, Pencil, Trash2, ChevronLeft, ChevronRight, Loader2, Upload,
 } from "lucide-react";
 import { initials } from "@/lib/dummy-data";
 import { JURUSAN, namaJurusan } from "@/lib/jurusan";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
+import ImportKelasModal from "@/components/kelas-siswa/ImportKelasModal";
 import Toast from "@/components/ui/Toast";
 
 type Kelas = {
@@ -42,6 +43,8 @@ export default function KelasSiswaPage() {
   const [search, setSearch] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Kelas | null>(null);
   const [toastOpen, setToastOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [showImport, setShowImport] = useState(false);
 
   async function fetchKelas() {
     setLoading(true);
@@ -67,12 +70,13 @@ export default function KelasSiswaPage() {
     await fetch(`/api/kelas/${deleteTarget.id}`, { method: "DELETE" });
     setKelas((prev) => prev.filter((k) => k.id !== deleteTarget.id));
     setDeleteTarget(null);
+    setToastMessage("Kelas berhasil dihapus");
     setToastOpen(true);
   }
 
   return (
     <div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="animate-fade-in-up">
           <h1 className="text-2xl font-semibold text-white">Manajemen Kelas & Siswa</h1>
           <p className="mt-1 max-w-2xl text-muted">
@@ -80,13 +84,20 @@ export default function KelasSiswaPage() {
             pendelegasian wali kelas untuk tahun ajaran aktif.
           </p>
         </div>
-        <Link
-          href="/kelas-siswa/tambah"
-          className="animate-fade-in-up flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-105"
-          style={{ animationDelay: "80ms" }}
-        >
-          <Plus size={16} /> Tambah Kelas
-        </Link>
+        <div className="animate-fade-in-up flex shrink-0 gap-3" style={{ animationDelay: "80ms" }}>
+          <button
+            onClick={() => setShowImport(true)}
+            className="flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm text-gray-300 transition-colors hover:bg-white/5"
+          >
+            <Upload size={16} /> Import Excel
+          </button>
+          <Link
+            href="/kelas-siswa/tambah"
+            className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-bg transition-transform hover:scale-105"
+          >
+            <Plus size={16} /> Tambah Kelas
+          </Link>
+        </div>
       </div>
 
       <div className="animate-fade-in-up mt-6 flex flex-wrap items-center justify-between gap-3" style={{ animationDelay: "120ms" }}>
@@ -99,8 +110,6 @@ export default function KelasSiswaPage() {
             placeholder="Cari kelas..."
             className="w-full rounded-xl border border-border bg-surface py-2.5 pl-9 pr-4 text-sm text-gray-200 placeholder-gray-500 outline-none focus:border-primary/50"
           />
-        </div>
-        <div className="flex gap-3">
         </div>
       </div>
 
@@ -208,7 +217,13 @@ export default function KelasSiswaPage() {
         itemLabel={deleteTarget ? `kelas ${deleteTarget.grade} ${deleteTarget.name}` : "data ini"}
       />
 
-      <Toast open={toastOpen} onClose={() => setToastOpen(false)} message="Kelas berhasil dihapus" />
+      <ImportKelasModal
+        open={showImport}
+        onClose={() => setShowImport(false)}
+        onImported={fetchKelas}
+      />
+
+      <Toast open={toastOpen} onClose={() => setToastOpen(false)} message={toastMessage} />
     </div>
   );
 }
