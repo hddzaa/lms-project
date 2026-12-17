@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   Users,
   GraduationCap,
-  History,
   BarChart3,
   LogOut,
 } from "lucide-react";
@@ -16,7 +15,6 @@ const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Kelas & Siswa", href: "/kelas-siswa", icon: Users },
   { label: "Guru & Mata Pelajaran", href: "/guru-mapel", icon: GraduationCap },
-  { label: "Aktivitas Guru", href: "/aktivitas-guru", icon: History },
   { label: "Rekap Aktivitas", href: "/rekap-aktivitas", icon: BarChart3 },
 ];
 

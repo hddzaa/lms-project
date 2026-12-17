@@ -29,6 +29,7 @@ export async function GET() {
   return NextResponse.json({
     aktivitasGuru: ag.map((a: any) => ({
       id: a._id.toString(),
+      guruId: a.guruId?._id?.toString() ?? "",
       idGuru: a.guruId?._id?.toString().slice(-6).toUpperCase() ?? "-",
       namaGuru: a.guruId?.nama ?? "Guru tidak ditemukan",
       jenis: a.jenis,

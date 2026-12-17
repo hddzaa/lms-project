@@ -7,7 +7,6 @@ import { LayoutDashboard, Activity, ClipboardList, School, LogOut, BarChart3, Hi
 
 const navItems = [
   { label: "Dashboard", href: "/kurikulum/dashboard", icon: LayoutDashboard },
-  { label: "Aktivitas Guru", href: "/kurikulum/aktivitas-guru", icon: History },
   { label: "Rekap Aktivitas", href: "/kurikulum/rekap-aktivitas", icon: BarChart3 },
   { label: "Mapel & Kelas", href: "/kurikulum/mapel-kelas", icon: BookOpen },
 ];

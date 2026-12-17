@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Users, GraduationCap, School, BookOpen, History, BarChart3, Share2 } from "lucide-react";
+import { Users, GraduationCap, School, BookOpen, BarChart3, Share2 } from "lucide-react";
 
 type Stats = { siswa: number; guru: number; kelas: number; mapel: number };
 
 const menuCards = [
-  { title: "Aktivitas Guru", desc: "Pantau aktivitas guru dalam sistem.", icon: History, href: "/kepsek/aktivitas-guru", action: "Lihat" },
   { title: "Rekap Aktivitas", desc: "Lihat rekap aktivitas guru dan siswa.", icon: BarChart3, href: "/kepsek/rekap-aktivitas", action: "Buka" },
   { title: "Nilai", desc: "Lihat nilai siswa per kelas dan mata pelajaran.", icon: GraduationCap, href: "/kepsek/nilai", action: "Lihat" },
 ];

@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
           label="Aktivitas Guru"
           nilai={stats ? stats.aktivitasGuru : null}
           ikon={Activity}
-          href="/aktivitas-guru"
+          href="/rekap-aktivitas"
           keterangan="Upload materi, buat assessment, menilai"
           delay={240}
         />

@@ -9,7 +9,6 @@ export const config = {
     "/dashboard/:path*",
     "/kelas-siswa/:path*",
     "/guru-mapel/:path*",
-    "/aktivitas-guru/:path*",
     "/rekap-aktivitas/:path*",
     "/guru/:path*",
     "/siswa/:path*",

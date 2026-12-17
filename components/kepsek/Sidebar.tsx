@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { LayoutDashboard, History, BarChart3, GraduationCap, LogOut } from "lucide-react";
+import { LayoutDashboard, BarChart3, GraduationCap, LogOut } from "lucide-react";
 
 const menu = [
   { label: "Dashboard", href: "/kepsek/dashboard", icon: LayoutDashboard },
-  { label: "Aktivitas Guru", href: "/kepsek/aktivitas-guru", icon: History },
   { label: "Rekap Aktivitas", href: "/kepsek/rekap-aktivitas", icon: BarChart3 },
   { label: "Nilai", href: "/kepsek/nilai", icon: GraduationCap },
 ];
