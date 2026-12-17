@@ -28,9 +28,6 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
   const isSelesai = submission.status !== "Sedang Dikerjakan";
   const isKuis = a.jenis === "Kuis";
 
-  if (isSelesai && !isKuis) {
-    return NextResponse.json({ error: "Review tidak tersedia" }, { status: 403 });
-  }
 
   return NextResponse.json({
     id: a._id.toString(),

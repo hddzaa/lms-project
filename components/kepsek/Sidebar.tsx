@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import BrandLogo from "@/components/ui/BrandLogo";
 import { LayoutDashboard, BarChart3, GraduationCap, LogOut } from "lucide-react";
 
 const menu = [
@@ -17,8 +18,7 @@ export default function KepsekSidebar() {
   return (
     <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-border bg-surface px-4 py-6">
       <div className="px-2">
-        <h2 className="text-2xl font-bold text-primary">BiarPinter</h2>
-        <p className="mt-1 text-xs tracking-widest text-muted">KEPALA SEKOLAH</p>
+        <BrandLogo subtitle="KEPALA SEKOLAH" />
       </div>
 
       <nav className="mt-10 flex-1 space-y-1">

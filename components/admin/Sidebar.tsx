@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import BrandLogo from "@/components/ui/BrandLogo";
 import {
   LayoutDashboard,
   Users,
@@ -25,10 +26,7 @@ export default function Sidebar() {
     <aside className="flex h-screen w-64 flex-col justify-between border-r border-white/5 bg-[#0b0f17] px-4 py-6">
       <div>
         <div className="mb-10 px-2">
-          <h1 className="text-2xl font-bold text-indigo-300">BiarPinter</h1>
-          <p className="text-xs tracking-widest text-gray-500">
-            FACULTY PORTAL
-          </p>
+          <BrandLogo subtitle="ADMIN PORTAL" />
         </div>
 
         <nav className="flex flex-col gap-1">
@@ -38,11 +36,10 @@ export default function Sidebar() {
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                  active
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${active
                     ? "bg-cyan-400/10 text-cyan-300"
                     : "text-gray-400 hover:bg-white/5 hover:text-gray-200"
-                }`}
+                  }`}
               >
                 <Icon size={18} />
                 {label}
@@ -53,8 +50,8 @@ export default function Sidebar() {
       </div>
 
       <button
-      onClick={() => signOut({callbackUrl: "/login"})}
-      className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-orange-400 hover:bg-white/5">
+        onClick={() => signOut({ callbackUrl: "/login" })}
+        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-orange-400 hover:bg-white/5">
         <LogOut size={18} />
         LOGOUT
       </button>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Menu, Sparkles } from "lucide-react";
 
 export default function ResponsiveShell({
     sidebar,
@@ -86,7 +86,12 @@ export default function ResponsiveShell({
                     >
                         <Menu size={20} />
                     </button>
-                    <span className="text-lg font-bold text-heading">BiarPinter</span>
+                    <span className="flex items-center gap-2 text-lg font-bold text-heading">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-bg">
+                            <Sparkles size={16} />
+                        </span>
+                        BiarPinter
+                    </span>
                 </div>
 
                 <main className="flex-1 overflow-y-auto px-4 py-6 lg:px-8 lg:py-8">{children}</main>

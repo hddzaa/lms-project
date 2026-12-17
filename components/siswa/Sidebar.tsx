@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import BrandLogo from "@/components/ui/BrandLogo";
 import { LayoutDashboard, BookOpen, FileText, ClipboardList, GraduationCap, LogOut } from "lucide-react";
 
 const navItems = [
@@ -19,8 +20,7 @@ export default function Sidebar() {
     <aside className="flex h-screen w-64 flex-col justify-between border-r border-border bg-surface px-4 py-6">
       <div>
         <div className="mb-10 px-2">
-          <h1 className="text-2xl font-bold text-heading">BiarPinter</h1>
-          <p className="text-xs tracking-widest text-muted">STUDENT PORTAL</p>
+                    <BrandLogo subtitle="STUDENT PORTAL" />
         </div>
 
         <nav className="flex flex-col gap-1">
